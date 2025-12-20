@@ -18,4 +18,7 @@ npm run dev
 
 # Credits
 The texture of the road is from [Polyhaven](https://polyhaven.com/a/cobblestone_pavement). 
+
 This work is based on "Victorian Street Lamp Simplified 1900s" (https://sketchfab.com/3d-models/victorian-street-lamp-simplified-1900s-29062e9363d240b49f04346b896692f7) by i-m-a-kitty-cat (https://sketchfab.com/i-m-a-kitty-cat) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+And also a model [1964.88 Armor for Man and Horse](https://sketchfab.com/3d-models/196488-armor-for-man-and-horse-faca2ad557f64809b598c3a646a8804f) by the [Cleveland Museum of Art](https://sketchfab.com/clevelandart).

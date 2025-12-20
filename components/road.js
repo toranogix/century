@@ -63,6 +63,11 @@ const road3 = new THREE.Mesh(
         
     })
 )
+
+road1.receiveShadow = true
+road2.receiveShadow = true
+road3.receiveShadow = true
+
 road2.position.x = 30
 road3.position.x = -30
 

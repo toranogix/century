@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import GUI from 'lil-gui'
-import { Sky } from 'three/addons/objects/Sky.js';
 import { road } from '../components/road';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -47,41 +46,26 @@ window.addEventListener('resize', () =>
 const cameraRatio = sizes.width / sizes.height
 const camera = new THREE.PerspectiveCamera(75, cameraRatio, 0.1, 100)
 camera.position.set(50, 15, 0)
-// camera.rotation.x = Math.PI * 0.5
-// camera.rotation.y = Math.PI * 0.5
-// camera.rotation.z = - Math.PI * 0.75
 scene.add(camera)
 
-/**
- * Sky
- */
-// const sky = new Sky();
-// sky.scale.setScalar(100); // to make it bigger
-// scene.add(sky);
-// sky.material.uniforms['turbidity'].value = 10
-// sky.material.uniforms['rayleigh'].value = 3
-// sky.material.uniforms['mieCoefficient'].value = 0.1
-// sky.material.uniforms['mieDirectionalG'].value = 0.95
-// sky.material.uniforms['sunPosition'].value.set(0.3, -0.038, -0.95)
-
-
 
 /**
- * Load victorian lamp
+ * Load victorian lamp + knight
  */
 const gltfLoader = new GLTFLoader()
 loadLampModel('./model/victorian_street_lamp/scene.gltf', 0, 0, 5)
 loadLampModel('./model/victorian_street_lamp/scene.gltf', 30, 0, 5)
 loadLampModel('./model/victorian_street_lamp/scene.gltf', -30, 0, 5)
+loadKnightModel('./model/knight/scene.gltf', 30, 2.5, 2)
 
 
 // controls
 const controls = new OrbitControls(camera, canvas)
 controls.enableDamping = true
 controls.enablePan = false;
-controls.maxPolarAngle = Math.PI / 2;
-controls.minDistance = 3
-controls.maxDistance = 60
+controls.maxPolarAngle = Math.PI *0.5;
+controls.minDistance = 1
+controls.maxDistance = 55
 controls.target.set(0, 1, 0)
 
 /**
@@ -91,31 +75,60 @@ controls.target.set(0, 1, 0)
 const ambientLight = new THREE.AmbientLight('#ffd140', 1)
 scene.add(ambientLight)
 
-// dir light
+// // dir light
 const directionalLight = new THREE.DirectionalLight(0xffffff, 1)
 const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight)
 directionalLightHelper.visible = false
 directionalLight.castShadow = true
+directionalLight.shadow.camera.left = -100
+directionalLight.shadow.camera.right = 100
+directionalLight.shadow.camera.top = 100
+directionalLight.shadow.camera.bottom = -100
+directionalLight.shadow.camera.near = 0.1
+directionalLight.shadow.camera.far = 200
+directionalLight.shadow.mapSize.width = 4096
+directionalLight.shadow.mapSize.height = 4096
+directionalLight.position.set(10, 30, 10)
+directionalLight.shadow.camera.updateProjectionMatrix()
 scene.add(directionalLight, directionalLightHelper)
 
 // pointlight
 const pointLights = new THREE.Group()
-const pointlight1 = new THREE.PointLight('#ffd140', 2)
+const pointlight1 = new THREE.PointLight('#ffd140', 50)
 pointlight1.castShadow = true
+pointlight1.shadow.mapSize.width = 1024
+pointlight1.shadow.mapSize.height = 1024
+pointlight1.shadow.camera.near = 0.1
+pointlight1.shadow.camera.far = 50
+pointlight1.shadow.camera.updateProjectionMatrix()
 const pointlightHelper1 = new THREE.PointLightHelper(pointlight1)
-pointlight1.position.set(30, 17, 2.2)
+pointlightHelper1.visible = false
+pointlight1.position.set(30, 14, 2.2)
 
-const pointlight2 = new THREE.PointLight('#ffd140', 2)
+const pointlight2 = new THREE.PointLight('#ffd140', 2, 50)
 pointlight2.castShadow = true
+pointlight2.shadow.mapSize.width = 1024
+pointlight2.shadow.mapSize.height = 1024
+pointlight2.shadow.camera.near = 0.1
+pointlight2.shadow.camera.far = 50
+pointlight2.shadow.camera.updateProjectionMatrix()
 const pointlightHelper2 = new THREE.PointLightHelper(pointlight2)
-pointlight2.position.set(0, 17, 2.2)
+pointlightHelper2.visible = false
+pointlight2.position.set(0, 14, 2.2)
 
-const pointlight3 = new THREE.PointLight('#ffd140', 2)
+const pointlight3 = new THREE.PointLight('#ffd140', 50)
 pointlight3.castShadow = true
+pointlight3.shadow.mapSize.width = 1024
+pointlight3.shadow.mapSize.height = 1024
+pointlight3.shadow.camera.near = 0.1
+pointlight3.shadow.camera.far = 50
+pointlight3.shadow.camera.updateProjectionMatrix()
 const pointlightHelper3 = new THREE.PointLightHelper(pointlight3)
-pointlight3.position.set(-30, 17, 2.2)
+pointlightHelper3.visible = false
+pointlight3.position.set(-30, 14, 2.2)
 
-pointLights.add(pointlight1, pointlight2, pointlight3)
+pointLights.add(pointlight1, pointlight2, pointlight3, pointlightHelper1, pointlightHelper2, pointlightHelper3)
+scene.add(pointLights)
 
 /**
  * Renderer
@@ -126,21 +139,32 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 
+
 /**
- * Animation loop
-*/
+ * Anilation loop and 
+ */
+
 function animate() {
     requestAnimationFrame(animate)
-    
+
     // cube.rotation.x += 0.01
     // cube.rotation.y += 0.01
-    
+    controls.update()
+
     renderer.render(scene, camera)
+    
 }
 
 animate()
 
-// Load lamp model
+
+/**
+ *  Function load lamp model
+ * @param {*} path: path to model 
+ * @param {*} x: x coord 
+ * @param {*} y: y coord 
+ * @param {*} z: z coord
+ */
 function loadLampModel(path, x, y, z){
     gltfLoader.load(path, (gltf) => {
         gltf.scene.traverse((child) => {
@@ -151,10 +175,57 @@ function loadLampModel(path, x, y, z){
         });
         gltf.scene.position.set(x, y, z)
         gltf.scene.rotation.y = - Math.PI * 0.5
+        gltf.scene.scale.setScalar(4)
+        scene.add(gltf.scene)
+    })
+}
+
+/**
+ * Function load knight model
+ * @param {*} path: path to model 
+ * @param {*} x: x coord 
+ * @param {*} y: y coord 
+ * @param {*} z: z coord
+ */
+function loadKnightModel(path, x, y, z){
+    gltfLoader.load(path, (gltf) => {
+        gltf.scene.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        gltf.scene.position.set(x, y, z)
+        gltf.scene.rotation.y = - Math.PI * 0.7
         gltf.scene.scale.setScalar(5)
         scene.add(gltf.scene)
     })
 }
+
+/**
+ * Function load spooky model
+ * @param {*} path: path to model 
+ * @param {*} x: x coord 
+ * @param {*} y: y coord 
+ * @param {*} z: z coord
+ */
+function loadSpookyModel(path, x, y, z){
+    gltfLoader.load(path, (gltf) => {
+        gltf.scene.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+        gltf.scene.position.set(x, y, z)
+        gltf.scene.rotation.y = - Math.PI * 0.25
+        gltf.scene.scale.setScalar(5)
+        scene.add(gltf.scene)
+    })
+}
+
+
+
 
 /**
  * ===========================================
