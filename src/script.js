@@ -14,6 +14,7 @@ const canvas = document.querySelector('canvas.webgl')
 */
 export const scene = new THREE.Scene()
 scene.background = new THREE.Color('black')
+scene.fog = new THREE.FogExp2(0x59472b, 0.005) 
 scene.add(road)
 
 
@@ -63,6 +64,8 @@ scene.add(camera)
 // sky.material.uniforms['mieDirectionalG'].value = 0.95
 // sky.material.uniforms['sunPosition'].value.set(0.3, -0.038, -0.95)
 
+
+
 /**
  * Load victorian lamp
  */
@@ -77,23 +80,42 @@ const controls = new OrbitControls(camera, canvas)
 controls.enableDamping = true
 controls.enablePan = false;
 controls.maxPolarAngle = Math.PI / 2;
-controls.minDistance = 3;
-controls.maxDistance = 60;
+controls.minDistance = 3
+controls.maxDistance = 60
 controls.target.set(0, 1, 0)
 
 /**
  * Lights
  */
 // ambient light
-const ambientLight = new THREE.AmbientLight(0xffffff, 2)
+const ambientLight = new THREE.AmbientLight('#ffd140', 1)
 scene.add(ambientLight)
 
 // dir light
-const directionalLight = new THREE.DirectionalLight(0xffffff, 2)
+const directionalLight = new THREE.DirectionalLight(0xffffff, 1)
 const directionalLightHelper = new THREE.DirectionalLightHelper(directionalLight)
 directionalLightHelper.visible = false
 directionalLight.castShadow = true
 scene.add(directionalLight, directionalLightHelper)
+
+// pointlight
+const pointLights = new THREE.Group()
+const pointlight1 = new THREE.PointLight('#ffd140', 2)
+pointlight1.castShadow = true
+const pointlightHelper1 = new THREE.PointLightHelper(pointlight1)
+pointlight1.position.set(30, 17, 2.2)
+
+const pointlight2 = new THREE.PointLight('#ffd140', 2)
+pointlight2.castShadow = true
+const pointlightHelper2 = new THREE.PointLightHelper(pointlight2)
+pointlight2.position.set(0, 17, 2.2)
+
+const pointlight3 = new THREE.PointLight('#ffd140', 2)
+pointlight3.castShadow = true
+const pointlightHelper3 = new THREE.PointLightHelper(pointlight3)
+pointlight3.position.set(-30, 17, 2.2)
+
+pointLights.add(pointlight1, pointlight2, pointlight3)
 
 /**
  * Renderer
@@ -150,8 +172,22 @@ window.addEventListener('keydown', (event) => {
 
 // lights
 const lights = gui.addFolder('Lights')
-lights.addColor(ambientLight, 'color').name('ambientColor')
-lights.add(ambientLight, 'intensity').min(0).max(5).step(0.001).name('ambientColorIntensity')
-lights.addColor(directionalLight, 'color').name('directionalLightColor')
-lights.add(directionalLight, 'intensity').min(0).max(5).step(0.001).name('directionalLightColor')
-lights.add(directionalLightHelper, 'visible').name('directionalLightHelper')
+const al = lights.addFolder('Ambient Light')
+al.addColor(ambientLight, 'color')
+al.add(ambientLight, 'intensity').min(0).max(5).step(0.001)
+
+const dl = lights.addFolder('Directional Light')
+dl.addColor(directionalLight, 'color')
+dl.add(directionalLight, 'intensity').min(0).max(5).step(0.001)
+dl.add(directionalLightHelper, 'visible')
+
+const pl = lights.addFolder('PointLight')
+pl.addColor(pointlight1, 'color').name('pl1-color')
+pl.add(pointlight1, 'intensity').min(0).max(5).step(0.001).name('pl1-intensity')
+pl.addColor(pointlight2, 'color').name('pl2-color')
+pl.add(pointlight2, 'intensity').min(0).max(5).step(0.001).name('pl2-intensity')
+pl.addColor(pointlight3, 'color').name('pl3-color')
+pl.add(pointlight3, 'intensity').min(0).max(5).step(0.001).name('pl3-intensity')
+
+
+
