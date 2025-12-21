@@ -1,6 +1,9 @@
 # Century
 
 
+https://github.com/user-attachments/assets/c216ed2c-9741-4de0-9044-d822a9e96069
+
+
 # Installation guide
 Make sure you have Node installed or Download it from => [Node.js](https://nodejs.org/en/download/).
 
