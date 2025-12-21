@@ -64,15 +64,35 @@ const road3 = new THREE.Mesh(
     })
 )
 
+const road4 = new THREE.Mesh(
+    new THREE.PlaneGeometry(30, 30),
+    new THREE.MeshStandardMaterial({
+        transparent: true,
+        map: roadDiffTexture,
+        alphaMap: roadAlphaTexture,
+        normalMap: roadNorTexture,
+        aoMap: roadAOTexture,
+        roughnessMap: roadARMTexture,
+        metalnessMap: roadARMTexture,
+        displacementMap: roadDispTexture,
+        displacementScale: 0.3,
+        displacementBias: -0.2
+        
+    })
+)
 road1.receiveShadow = true
 road2.receiveShadow = true
 road3.receiveShadow = true
+road4.receiveShadow = true
 
 road2.position.x = 30
 road3.position.x = -30
+road4.position.x = -60
 
 road1.rotation.x = - Math.PI * 0.5
 road2.rotation.x = - Math.PI * 0.5
 road3.rotation.x = - Math.PI * 0.5
+road4.rotation.x = - Math.PI * 0.5
 
-road.add(road1, road2, road3)
+
+road.add(road1, road2, road3, road4)
