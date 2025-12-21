@@ -5,9 +5,6 @@ import { road } from '../components/road';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { AnimationMixer } from 'three';
 
-
-
-
 const canvas = document.querySelector('canvas.webgl')
 
 /**
@@ -114,43 +111,40 @@ directionalLight.position.set(10, 30, 10)
 directionalLight.shadow.camera.updateProjectionMatrix()
 scene.add(directionalLight, directionalLightHelper)
 
-// pointlight
-// const pointLights = new THREE.Group()
-// const pointlight1 = new THREE.PointLight('#fff140', 50)
-// pointlight1.castShadow = true
-// pointlight1.shadow.mapSize.width = 1024
-// pointlight1.shadow.mapSize.height = 1024
-// pointlight1.shadow.camera.near = 0.1
-// pointlight1.shadow.camera.far = 50
-// pointlight1.shadow.camera.updateProjectionMatrix()
-// const pointlightHelper1 = new THREE.PointLightHelper(pointlight1)
-// pointlightHelper1.visible = false
-// pointlight1.position.set(30, 14, 2.2)
 
-// const pointlight2 = new THREE.PointLight('#fff140', 2, 50)
-// pointlight2.castShadow = true
-// pointlight2.shadow.mapSize.width = 1024
-// pointlight2.shadow.mapSize.height = 1024
-// pointlight2.shadow.camera.near = 0.1
-// pointlight2.shadow.camera.far = 50
-// pointlight2.shadow.camera.updateProjectionMatrix()
-// const pointlightHelper2 = new THREE.PointLightHelper(pointlight2)
-// pointlightHelper2.visible = false
-// pointlight2.position.set(0, 14, 2.2)
 
-// const pointlight3 = new THREE.PointLight('#fff140', 50)
-// pointlight3.castShadow = true
-// pointlight3.shadow.mapSize.width = 1024
-// pointlight3.shadow.mapSize.height = 1024
-// pointlight3.shadow.camera.near = 0.1
-// pointlight3.shadow.camera.far = 50
-// pointlight3.shadow.camera.updateProjectionMatrix()
-// const pointlightHelper3 = new THREE.PointLightHelper(pointlight3)
-// pointlightHelper3.visible = false
-// pointlight3.position.set(-30, 14, 2.2)
+/**
+ * Rain
+ */
+const nbRainDrops = 10000
+const rain = new THREE.Points(
+    new THREE.BufferGeometry(),
+    new THREE.PointsMaterial({
+        size: 0.02,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.6
+    })
+)
 
-// pointLights.add(pointlight1, pointlight2, pointlight3, pointlightHelper1, pointlightHelper2, pointlightHelper3)
-// scene.add(pointLights)
+// randomly place rain drops in the sky
+const rainPositions = new Float32Array(nbRainDrops * 3)
+const rainVelocities = new Float32Array(nbRainDrops)
+
+for(let i = 0; i < nbRainDrops; i++){
+    const i3 = i * 3
+    // Random x position across the scene
+    rainPositions[i3] = (Math.random() - 0.5) * 200 // x pos accros the scene
+    // Random y position above the scene
+    rainPositions[i3 + 1] = Math.random() * 100 + 20 // x pos above the scene
+    // Random z position
+    rainPositions[i3 + 2] = (Math.random() - 0.5) * 200 // z pos
+    // Random velocity for each drop
+    rainVelocities[i] = Math.random() * 0.5 + 0.5 // speed
+}
+
+rain.geometry.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3))
+scene.add(rain)
 
 /**
  * Renderer
@@ -197,14 +191,32 @@ function animate() {
     if (bat) {
         const batSpeed = elapsedTime * 0.5
         // move along x axis
-        bat.position.x = Math.sin(batSpeed) * 80
-        // bat.position.z = Math.cos(batSpeed) * 10
+        bat.position.x = Math.sin(batSpeed) * 90
         bat.position.y = 20
         bat.position.z = 0
         
         const direction = Math.cos(batSpeed) > 0 ? 1 : -1
         bat.rotation.y = direction > 0 ? 0 : Math.PI
     }
+
+    // rain animation
+    const rainPositions = rain.geometry.attributes.position.array
+    const rainSpeed = delta * 40 // base speed multiplier
+    
+    for(let i = 0; i < nbRainDrops; i++){
+        const i3 = i * 3
+        // move rain drop down based on speed
+        rainPositions[i3 + 1] -= rainVelocities[i] * rainSpeed
+        
+        // reset rain drop to top when it falls below ground level
+        if(rainPositions[i3 + 1] < -10){
+            rainPositions[i3 + 1] = Math.random() * 50 + 100
+            rainPositions[i3] = (Math.random() - 0.5) * 200
+            rainPositions[i3 + 2] = (Math.random() - 0.5) * 200
+        }
+    }
+    
+    rain.geometry.attributes.position.needsUpdate = true
 
     controls.update()
     renderer.render(scene, camera)
